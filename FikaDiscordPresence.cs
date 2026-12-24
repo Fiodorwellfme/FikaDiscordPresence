@@ -19,8 +19,8 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "Fika Discord Presence";
     public string Author { get; init; } = "Fiodor";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("2.0.0");
-    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.0");
+    public SemanticVersioning.Version Version { get; init; } = new("3.0.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; } = false;
     public List<string>? Incompatibilities { get; init; }
     public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
@@ -304,11 +304,16 @@ public class ReadJsonConfig(ISptLogger<ReadJsonConfig> logger, ModHelper modHelp
 
     private string FormatInRaidPlayer(OnlinePlayer p, ModConfig config, Dictionary<string, PresenceEntry> presenceByNick)
     {
-        var mapName = GetConfigValue(config.LocationNames, p.LocationId.ToString(), $"Unknown({p.LocationId})");
+        presenceByNick.TryGetValue(p.Nickname, out var pres);
+
+        // Fika reports maps it has no id for (Icebreaker and other 5.0 maps) as 0
+        var mapName = p.LocationId == 0 && !string.IsNullOrWhiteSpace(pres?.RaidLocation)
+            ? GetConfigValue(config.MapNamesLog, pres.RaidLocation.ToLowerInvariant(), pres.RaidLocation)
+            : GetConfigValue(config.LocationNames, p.LocationId.ToString(), $"Unknown({p.LocationId})");
         var mapEmoji = GetConfigValue(config.MapEmoji, mapName, config.Icons.DefaultMap);
         
         var extra = "";
-        if (presenceByNick.TryGetValue(p.Nickname, out var pres))
+        if (pres is not null)
         {
             var parts = new List<string>();
             if (pres.Activity == 1 && pres.Side is not null)
@@ -470,11 +475,16 @@ public class ReadJsonConfig(ISptLogger<ReadJsonConfig> logger, ModHelper modHelp
                     var started = el.TryGetProperty("activityStartedTimestamp", out var sEl) ? sEl.GetInt64() : 0;
 
                     int? side = null;
+                    string? raidLocation = null;
                     if (el.TryGetProperty("raidInformation", out var rEl) && rEl.ValueKind == JsonValueKind.Object)
+                    {
                         if (rEl.TryGetProperty("side", out var sideEl) && sideEl.ValueKind is JsonValueKind.Number)
                             side = sideEl.GetInt32();
+                        if (rEl.TryGetProperty("location", out var locEl) && locEl.ValueKind is JsonValueKind.String)
+                            raidLocation = locEl.GetString();
+                    }
 
-                    outList.Add(new() { Nickname = nick, Level = level, Activity = activity, ActivityStartedTimestamp = started, Side = side });
+                    outList.Add(new() { Nickname = nick, Level = level, Activity = activity, ActivityStartedTimestamp = started, Side = side, RaidLocation = raidLocation });
                 }
                 catch { }
             }
@@ -626,6 +636,7 @@ public class PresenceEntry
     public int Activity { get; set; }
     public long ActivityStartedTimestamp { get; set; }
     public int? Side { get; set; }
+    public string? RaidLocation { get; set; }
 }
 
 public class WebhookSendPayload
