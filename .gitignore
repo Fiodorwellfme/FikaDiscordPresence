@@ -2,3 +2,6 @@
 /obj
 /Properties
 /.vs
+
+# Zip packed by the build
+/FikaDiscordPresence.zip

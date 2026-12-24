@@ -1,22 +1,52 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>_FikaDiscordPresence</RootNamespace>
+    <AssemblyName>FikaDiscordPresence</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <OutputType>Library</OutputType>
-    <Version>1.0.3</Version>
-    <OutputPath>bin\$(Configuration)\$(ProjectName)\$(AssemblyName)\</OutputPath>
+    <Version>3.0.0</Version>
+    <DebugType>embedded</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <TarkovDir Condition="'$(TarkovDir)' == ''">$(MSBuildProjectDirectory)\..\..\SPT 5</TarkovDir>
+    <DeployToGame Condition="'$(DeployToGame)' == ''">false</DeployToGame>
+  </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="SPTarkov.Common" Version="4.0.5" />
-    <PackageReference Include="SPTarkov.DI" Version="4.0.5" />
-    <PackageReference Include="SPTarkov.Server.Core" Version="4.0.5" />
+    <PackageReference Include="SPTushonka.Common" Version="5.0.0" ExcludeAssets="runtime" />
+    <PackageReference Include="SPTushonka.DI" Version="5.0.0" ExcludeAssets="runtime" />
+    <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0" ExcludeAssets="runtime" />
   </ItemGroup>
 
+  <!-- Every build packs FikaDiscordPresence.zip next to this file. It extracts into the SPT folder. -->
+  <Target Name="PackageZip" AfterTargets="Build">
+    <PropertyGroup>
+      <ServerModDir>SPT_Runtime\user\mods\$(AssemblyName)</ServerModDir>
+      <ZipStagingDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)zip-staging\</ZipStagingDir>
+      <ZipOutputFile>$(MSBuildProjectDirectory)\$(AssemblyName).zip</ZipOutputFile>
+    </PropertyGroup>
+    <RemoveDir Directories="$(ZipStagingDir)" />
+    <Copy SourceFiles="$(TargetPath);config.json;LICENSE" DestinationFolder="$(ZipStagingDir)$(ServerModDir)" />
+    <ZipDirectory SourceDirectory="$(ZipStagingDir)" DestinationFile="$(ZipOutputFile)" Overwrite="true" />
+    <RemoveDir Directories="$(ZipStagingDir)" />
+    <Message Importance="high" Text="Packaged $(TargetFileName) -&gt; $(ZipOutputFile) (inside zip: $(ServerModDir))" />
+  </Target>
+
+  <!-- An installed config.json holds the user's webhook and API key, so it is never overwritten. -->
+  <Target Name="DeployToGame" AfterTargets="PackageZip" Condition="'$(DeployToGame)' == 'true'">
+    <Error Condition="!Exists('$(TarkovDir)\SPT_Runtime')" Text="No SPT_Runtime folder under '$(TarkovDir)'. Pass -p:TarkovDir=&lt;SPT 5.0 folder&gt;." />
+    <Copy SourceFiles="$(TargetPath);LICENSE" DestinationFolder="$(TarkovDir)\$(ServerModDir)" />
+    <Copy SourceFiles="config.json" DestinationFolder="$(TarkovDir)\$(ServerModDir)" Condition="!Exists('$(TarkovDir)\$(ServerModDir)\config.json')" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) -&gt; $(TarkovDir)\$(ServerModDir)" />
+  </Target>
+
 </Project>
-
-

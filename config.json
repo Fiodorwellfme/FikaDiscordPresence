@@ -108,7 +108,10 @@
     "Lighthouse": "💡",
     "GroundZero": "🏗️",
     "Laboratory": "🧪",
-    "Labyrinth": "🌀"
+    "Labyrinth": "🌀",
+    "Icebreaker": "🚢",
+    "Ground Zero": "🏗️",
+    "Labs": "🧪"
   },
 
   "LocationNames": {
@@ -159,7 +162,7 @@
   },
 
   "MapNamesLog": {
-    // Map internal id from logs -> display string (Weekly Boss map).
+    // Map internal id -> display string (Weekly Boss map, and raids on maps Fika has no location id for).
     "factory4_day": "Factory",
     "factory4_night": "Factory (Night)",
     "bigmap": "Customs",
@@ -168,11 +171,15 @@
     "interchange": "Interchange",
     "rezervbase": "Reserve",
     "laboratory": "Labs",
+    "laboratory_dark": "Labs",
     "lighthouse": "Lighthouse",
     "tarkovstreets": "Streets of Tarkov",
     "sandbox": "Ground Zero",
     "sandbox_high": "Ground Zero",
-    "labyrinth": "The Labyrinth"
+    "sandbox_start": "Ground Zero",
+    "labyrinth": "The Labyrinth",
+    "icebreaker": "Icebreaker",
+    "terminal": "Terminal"
   }
 }
 

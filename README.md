@@ -27,6 +27,7 @@ Shows online players, raid status, activity, and optional Weekly Boss informatio
 
 ## **Requirements**
 
+* SPT 5.0
 * Fika
 * Discord webhook URL
 
@@ -34,13 +35,20 @@ Shows online players, raid status, activity, and optional Weekly Boss informatio
 
 ## **Installation**
 
-1. Place the mod folder inside your Tarkov install folder.
-2. Open config.json.
+1. Extract the zip into your SPT folder (the one with `EscapeFromTarkov.exe`).
+2. Open `SPT_Runtime\user\mods\FikaDiscordPresence\config.json`.
 3. Insert:
    * Discord.WebhookUrl (https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks)
-   * Fika.ApiKey (Found in SPTInstallFolder\SPT\user\mods\fika-server\assets\configs\fika.jsonc)
-   * LogFolderPath (X:\\Your\\Tarkov\\Folder\\SPT\\user\\logs\\spt)
+   * Fika.ApiKey (Found in SPTInstallFolder\SPT_Runtime\user\mods\fika-server\assets\configs\fika.jsonc)
+   * LogMonitor.LogFolderPath (optional, defaults to SPTInstallFolder\SPT_Runtime\user\logs\spt)
 4. Start the SPT server.
+
+---
+
+## **Building**
+
+`dotnet build -c Release` packs `FikaDiscordPresence.zip` next to the project.
+Add `-p:DeployToGame=true` to also copy the mod into the SPT folder, and `-p:TarkovDir="D:\SPT"` if yours isn't at `..\..\SPT 5`. An installed `config.json` is never overwritten.
 
 
 Thumbnail by agus raharjo, inverted by me.
